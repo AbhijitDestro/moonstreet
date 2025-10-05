@@ -9,7 +9,7 @@ const Header = () => {
     <header className='sticky top-0 header'>
         <div className='container header-wrapper'>
            <Link href="/">
-           <Image src="/assets/icons/logo.svg" alt="logo" width={200} height={60} className='h-24 w-auto cursor-pointer'/>
+           <Image src="/assets/icons/logo.svg" alt="logo" width={150} height={60} className='h-20 w-auto cursor-pointer'/>
            </Link>
            <nav className='hidden sm:block'>
                 <NavItems />
