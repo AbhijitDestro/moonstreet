@@ -10,9 +10,11 @@ import FooterLink from "../../components/forms/FooterLink";
 import {signUpWithEmail} from "@/lib/actions/auth.actions";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
+import { useState } from 'react';
 
 const SignUp = () => {
     const router = useRouter()
+    const [authError, setAuthError] = useState<string | null>(null);
     const {
         register,
         handleSubmit,
@@ -33,19 +35,39 @@ const SignUp = () => {
 
     const onSubmit = async (data: SignUpFormData) => {
         try {
+            setAuthError(null);
+            console.log('Submitting sign up data:', data);
             const result = await signUpWithEmail(data);
-            if(result.success) router.push('/');
+            console.log('Sign up result:', result);
+            
+            if(result.success) {
+                // Redirect to dashboard immediately after successful signup
+                router.push('/dashboard');
+            } else {
+                setAuthError(result.error || 'Sign up failed');
+                toast.error('Sign up failed', {
+                    description: result.error || 'Failed to create an account.'
+                });
+            }
         } catch (e) {
             console.error(e);
+            const errorMessage = e instanceof Error ? e.message : 'Failed to create an account.';
+            setAuthError(errorMessage);
             toast.error('Sign up failed', {
-                description: e instanceof Error ? e.message : 'Failed to create an account.'
-            })
+                description: errorMessage
+            });
         }
     }
 
     return (
         <>
             <h1 className="form-title">Sign Up & Personalize</h1>
+            
+            {authError && (
+                <div className="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded mb-4">
+                    {authError}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <InputField
@@ -54,7 +76,7 @@ const SignUp = () => {
                     placeholder="John Doe"
                     register={register}
                     error={errors.fullName}
-                    validation={{ required: 'Full name is required', minLength: 2 }}
+                    validation={{ required: 'Full Name is required', minLength: 2 }}
                 />
 
                 <InputField
@@ -63,7 +85,7 @@ const SignUp = () => {
                     placeholder="contact@jsmastery.com"
                     register={register}
                     error={errors.email}
-                    validation={{ required: 'Email name is required', pattern: /^\w+@\w+\.\w+$/, message: 'Email address is required' }}
+                    validation={{ required: 'Email is required', pattern: /^\w+@\w+\.\w+$/, message: 'Email address is required' }}
                 />
 
                 <InputField

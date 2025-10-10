@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import {WELCOME_EMAIL_TEMPLATE, NEWS_SUMMARY_EMAIL_TEMPLATE} from "@/lib/nodemailer/templates";
+import {WELCOME_EMAIL_TEMPLATE, NEWS_SUMMARY_EMAIL_TEMPLATE, PASSWORD_RESET_EMAIL_TEMPLATE, EMAIL_VERIFICATION_TEMPLATE} from "@/lib/nodemailer/templates";
 
 export const transporter = nodemailer.createTransport({
     service: 'gmail',
@@ -15,10 +15,10 @@ export const sendWelcomeEmail = async ({ email, name, intro }: WelcomeEmailData)
         .replace('{{intro}}', intro);
 
     const mailOptions = {
-        from: `"MoonStreet" <moonstreet@market.com>`,
+        from: `"Signalist" <signalist@jsmastery.pro>`,
         to: email,
-        subject: `Welcome to MoonStreet - your stock market toolkit is ready!`,
-        text: 'Thanks for joining MoonStreet!',
+        subject: `Welcome to Signalist - your stock market toolkit is ready!`,
+        text: 'Thanks for joining Signalist',
         html: htmlTemplate,
     }
 
@@ -33,10 +33,42 @@ export const sendNewsSummaryEmail = async (
         .replace('{{newsContent}}', newsContent);
 
     const mailOptions = {
-        from: `"MoonStreet News" <moonstreet@market.com>`,
+        from: `"Signalist News" <signalist@jsmastery.pro>`,
         to: email,
         subject: `📈 Market News Summary Today - ${date}`,
-        text: `Today's market news summary from MoonStreet`,
+        text: `Today's market news summary from Signalist`,
+        html: htmlTemplate,
+    };
+
+    await transporter.sendMail(mailOptions);
+};
+
+export const sendPasswordResetEmail = async (email: string, name: string, resetUrl: string) => {
+    const htmlTemplate = PASSWORD_RESET_EMAIL_TEMPLATE
+        .replace('{{name}}', name)
+        .replace('{{resetUrl}}', resetUrl);
+
+    const mailOptions = {
+        from: `"moonstreet" <${process.env.NODEMAILER_EMAIL}>`,
+        to: email,
+        subject: `Reset Your moonstreet Password`,
+        text: `Click here to reset your password: ${resetUrl}`,
+        html: htmlTemplate,
+    };
+
+    await transporter.sendMail(mailOptions);
+};
+
+export const sendVerificationEmail = async (email: string, name: string, verificationUrl: string) => {
+    const htmlTemplate = EMAIL_VERIFICATION_TEMPLATE
+        .replace('{{name}}', name)
+        .replace('{{verificationUrl}}', verificationUrl);
+
+    const mailOptions = {
+        from: `"moonstreet" <${process.env.NODEMAILER_EMAIL}>`,
+        to: email,
+        subject: `Verify Your moonstreet Account`,
+        text: `Click here to verify your email: ${verificationUrl}`,
         html: htmlTemplate,
     };
 

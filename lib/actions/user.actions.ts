@@ -1,5 +1,18 @@
 'use server';
 
+import { auth } from "@/lib/better-auth/auth";
+import { headers } from "next/headers";
+
+export const getCurrentUser = async () => {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    return session?.user || null;
+  } catch (error) {
+    console.error('Failed to get current user:', error);
+    return null;
+  }
+};
+
 import {connectToDatabase} from "@/database/mongoose";
 
 export const getAllUsersForNewsEmail = async () => {
